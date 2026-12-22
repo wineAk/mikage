@@ -1,5 +1,4 @@
 import express from "express";
-import fetch from "node-fetch";
 import { createRequestHandler } from "@react-router/express";
 import path from "path";
 import { fileURLToPath } from "url";
