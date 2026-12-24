@@ -26,6 +26,8 @@ function calcStatsFromLogs(logs: KeyLog[]): Stats {
   const values = logs
     .map((log) => log.response_time)
     .filter((v): v is number => v !== null);
+  // 応答時間がすべてnullの期間（空期間）では、Math.max/minが±Infinityになるため先に0を返す。
+  if (values.length === 0) return { max: 0, min: 0, avg: 0, median: 0 };
   const sorted = [...values].sort((a, b) => a - b);
   const max = Math.max(...values);
   const min = Math.min(...values);
