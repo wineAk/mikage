@@ -94,7 +94,7 @@ ${table(Object.entries(report.api).map(([route, value]) => row(route, value)))}
 
 別のDB診断では、0行を返す読取は約20〜55msでした。エラーログRPCは初回約3秒で \`57014\` のstatement timeoutを返しました。SQLの実行計画は406、カタログは404で取得できず、管理用CLIの認証もありません。通信を含む応答時間とDB内部の実行時間を混同しないよう、画面応答には \`Server-Timing\` を追加しました。
 
-代替クエリは4か月分の全8列・前後月件数が既存結果と一致しました。しかし、5回の交互計測の中央値は ${format(oldQuery.median)} ms → ${format(newQuery.median)} ms、初回は ${format(candidate.results[0].oldMs)} ms → ${format(candidate.results[0].directMs)} ms で悪化しました。効果が不足するため本番コードには採用せず、検証用として \`experiments/\` に隔離しています。索引の不足など、未確認のSQL原因を断定して変更していません。
+代替クエリは4か月分の全8列・前後月件数が既存結果と一致しました。しかし、5回の交互計測の中央値は ${format(oldQuery.median)} ms → ${format(newQuery.median)} ms、初回は ${format(candidate.results[0].oldMs)} ms → ${format(candidate.results[0].directMs)} ms で悪化しました。効果が不足するため本番コードには採用しませんでした。索引の不足など、未確認のSQL原因を断定して変更していません。
 
 ## 鮮度と既存機能の確認
 
