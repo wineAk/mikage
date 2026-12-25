@@ -1,9 +1,14 @@
 import http from "node:http";
+import net from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { getWatchSlotStart, millisecondsUntilNextMinute, parseWatchConfig, runWatchTick } from "./watch-scheduler.mjs";
 import { isWatchSchedulerHealthy, writeSchedulerHealthResponse } from "./scheduler-health.mjs";
 import { loadSchedulerState, saveSchedulerState } from "./scheduler-state.mjs";
 import { parseHeartbeatUrl, sendHeartbeat } from "./heartbeat.mjs";
+
+// 遠方(ドイツなど)のサーバーは往復遅延が約250msあり、Nodeの既定(250ms)ではIPv4/IPv6の切り替え前に
+// 接続が打ち切られてETIMEDOUTになる。IPv6が届かない環境でも通信できるよう、待ち時間を延ばす。
+net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 
 const watchConfig = parseWatchConfig(process.env);
 // 未設定なら心拍は送らない。URLは秘密として扱い、ログに出さない。

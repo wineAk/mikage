@@ -2,7 +2,7 @@
 // 一定時間この通知が途絶えると、外部サービス側がメールやGoogle Chatで通知する。
 // N094自体が止まった場合も、通知の途絶として検知できる。
 
-const HEARTBEAT_TIMEOUT_MS = 5000;
+const HEARTBEAT_TIMEOUT_MS = 10000;
 
 /** 設定値を検証し、https URLだけを返す。未設定や不正な値はnull。 */
 export function parseHeartbeatUrl(value) {
