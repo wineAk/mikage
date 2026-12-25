@@ -3,8 +3,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { getWatchSlotStart, millisecondsUntilNextMinute, parseWatchConfig, runWatchTick } from "./watch-scheduler.mjs";
 import { isWatchSchedulerHealthy, writeSchedulerHealthResponse } from "./scheduler-health.mjs";
 import { loadSchedulerState, saveSchedulerState } from "./scheduler-state.mjs";
+import { parseHeartbeatUrl, sendHeartbeat } from "./heartbeat.mjs";
 
 const watchConfig = parseWatchConfig(process.env);
+// 未設定なら心拍は送らない。URLは秘密として扱い、ログに出さない。
+const heartbeatUrl = parseHeartbeatUrl(process.env.WATCH_HEARTBEAT_URL);
+if (process.env.WATCH_HEARTBEAT_URL && !heartbeatUrl) {
+  console.error(JSON.stringify({ event: "watch_heartbeat_url_invalid" }));
+}
 const schedulerEnabled = watchConfig !== null;
 const port = Number(process.env.HEALTH_PORT ?? "3200");
 const stateFilePath = process.env.HEALTH_STATE_FILE ?? "/var/lib/mikage-watch/state.json";
@@ -73,6 +79,10 @@ while (!stopping) {
       health.pendingSlotStart = null;
       health.lastSuccessAt = health.lastAttemptAt;
       console.info(JSON.stringify({ event: "watch_tick_succeeded", at: health.lastAttemptAt, status: result.status }));
+      const heartbeat = await sendHeartbeat(heartbeatUrl);
+      if (!heartbeat.sent && heartbeat.reason !== "disabled") {
+        console.error(JSON.stringify({ event: "watch_heartbeat_failed", reason: heartbeat.reason }));
+      }
     } else {
       console.error(JSON.stringify({ event: "watch_tick_failed", at: health.lastAttemptAt, status: result.status }));
     }
